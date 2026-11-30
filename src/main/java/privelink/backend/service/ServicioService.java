@@ -206,14 +206,10 @@ public class ServicioService {
             );
         }
         String nombrePublico = servicio.getNombrePublicoColaborador();
-        String fotoPublica = servicio.getFotoPublicaColaborador();
-        String prefijoFoto = "data:image/jpeg;base64,";
-        if (fotoPublica != null && (
-                fotoPublica.length() > 200_000 ||
-                !fotoPublica.startsWith(prefijoFoto) ||
-                !fotoPublica.substring(prefijoFoto.length()).matches("[A-Za-z0-9+/]+={0,2}")
-        )) {
-            throw new IllegalArgumentException("La foto pública debe ser una imagen JPEG válida");
+        validarFoto(servicio.getFotoPublicaColaborador());
+        String imagen = servicio.getImagen();
+        if (imagen != null && imagen.startsWith("data:")) {
+            validarFoto(imagen);
         }
         if (nombrePublico != null) {
             nombrePublico = nombrePublico.strip();
@@ -253,6 +249,17 @@ public class ServicioService {
             throw new IllegalArgumentException(
                     "El perfilId es obligatorio"
             );
+        }
+    }
+
+    private void validarFoto(String fotoPublica) {
+        String prefijoFoto = "data:image/jpeg;base64,";
+        if (fotoPublica != null && (
+                fotoPublica.length() > 200_000 ||
+                !fotoPublica.startsWith(prefijoFoto) ||
+                !fotoPublica.substring(prefijoFoto.length()).matches("[A-Za-z0-9+/]+={0,2}")
+        )) {
+            throw new IllegalArgumentException("La foto pública debe ser una imagen JPEG válida");
         }
     }
 }
