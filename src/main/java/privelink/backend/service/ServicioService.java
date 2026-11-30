@@ -107,6 +107,9 @@ public class ServicioService {
         if (datos.getNombrePublicoColaborador() != null) {
             existente.setNombrePublicoColaborador(datos.getNombrePublicoColaborador());
         }
+        if (datos.getFotoPublicaColaborador() != null) {
+            existente.setFotoPublicaColaborador(datos.getFotoPublicaColaborador());
+        }
 
         existente.setNombre(
                 datos.getNombre()
@@ -203,6 +206,15 @@ public class ServicioService {
             );
         }
         String nombrePublico = servicio.getNombrePublicoColaborador();
+        String fotoPublica = servicio.getFotoPublicaColaborador();
+        String prefijoFoto = "data:image/jpeg;base64,";
+        if (fotoPublica != null && (
+                fotoPublica.length() > 200_000 ||
+                !fotoPublica.startsWith(prefijoFoto) ||
+                !fotoPublica.substring(prefijoFoto.length()).matches("[A-Za-z0-9+/]+={0,2}")
+        )) {
+            throw new IllegalArgumentException("La foto pública debe ser una imagen JPEG válida");
+        }
         if (nombrePublico != null) {
             nombrePublico = nombrePublico.strip();
             if (nombrePublico.isEmpty() || nombrePublico.length() > 100) {

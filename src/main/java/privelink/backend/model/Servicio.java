@@ -23,6 +23,7 @@ public class Servicio {
     // ID del perfil visual de PrivéLink.
     private String perfilId;
     private String nombrePublicoColaborador;
+    private String fotoPublicaColaborador;
 
     private String nombre;
     private String categoria;
