@@ -104,6 +104,9 @@ public class ServicioService {
         existente.setPerfilId(
                 datos.getPerfilId()
         );
+        if (datos.getNombrePublicoColaborador() != null) {
+            existente.setNombrePublicoColaborador(datos.getNombrePublicoColaborador());
+        }
 
         existente.setNombre(
                 datos.getNombre()
@@ -198,6 +201,16 @@ public class ServicioService {
             throw new IllegalArgumentException(
                     "El servicio es obligatorio"
             );
+        }
+        String nombrePublico = servicio.getNombrePublicoColaborador();
+        if (nombrePublico != null) {
+            nombrePublico = nombrePublico.strip();
+            if (nombrePublico.isEmpty() || nombrePublico.length() > 100) {
+                throw new IllegalArgumentException(
+                        "El nombre público debe tener entre 1 y 100 caracteres"
+                );
+            }
+            servicio.setNombrePublicoColaborador(nombrePublico);
         }
 
         if (
