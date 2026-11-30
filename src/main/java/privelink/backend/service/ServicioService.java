@@ -117,6 +117,9 @@ public class ServicioService {
         if (datos.getDescripcionPublicaColaborador() != null) {
             existente.setDescripcionPublicaColaborador(datos.getDescripcionPublicaColaborador());
         }
+        if (datos.getEdadPublicaColaborador() != null) {
+            existente.setEdadPublicaColaborador(datos.getEdadPublicaColaborador());
+        }
 
         existente.setNombre(
                 datos.getNombre()
@@ -213,6 +216,10 @@ public class ServicioService {
             );
         }
         String nombrePublico = servicio.getNombrePublicoColaborador();
+        Integer edadPublica = servicio.getEdadPublicaColaborador();
+        if (edadPublica != null && (edadPublica < 18 || edadPublica > 120)) {
+            throw new IllegalArgumentException("La edad pública debe estar entre 18 y 120 años");
+        }
         String descripcionPublica = servicio.getDescripcionPublicaColaborador();
         if (descripcionPublica != null) {
             descripcionPublica = descripcionPublica.strip();

@@ -8,7 +8,9 @@ import static org.springframework.http.HttpStatus.FORBIDDEN;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -16,6 +18,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
@@ -38,6 +41,44 @@ public class ReservaService {
         this.mongo = mongo;
         this.servicios = servicios;
         this.usuarios = usuarios;
+    }
+
+    public List<Servicio> agregarDisponibilidad(List<Servicio> lista) {
+        if (lista.isEmpty()) return lista;
+        List<String> ids = lista.stream().map(Servicio::getId).toList();
+        Query consulta = query(where("servicioId").in(ids)
+                .and("estado").is(Estado.DISPONIBLE)
+                .and("fecha").gte(LocalDate.now(ZONA).toString())).with(Sort.by("fecha"));
+        consulta.fields().include("servicioId").include("fecha");
+        Map<String, String> fechas = new HashMap<>();
+        for (TurnoServicio turno : mongo.find(consulta, TurnoServicio.class)) {
+            fechas.putIfAbsent(turno.getServicioId(), turno.getFecha());
+        }
+        lista.forEach(servicio -> servicio.setProximaFechaDisponible(fechas.get(servicio.getId())));
+        return lista;
+    }
+
+    public List<ReservaRecibida> recibidas(Jwt sesion) {
+        if (!"COLABORADOR".equals(sesion.getClaimAsString("rol"))) {
+            throw new ResponseStatusException(FORBIDDEN, "Solo los colaboradores pueden consultar solicitudes recibidas.");
+        }
+        Criteria filtro = where("colaboradorId").is(sesion.getSubject())
+                .and("estado").in(Estado.PENDIENTE, Estado.ACEPTADA);
+        List<TurnoServicio> turnos = mongo.find(query(filtro).with(Sort.by("fecha")), TurnoServicio.class);
+        if (turnos.isEmpty()) return List.of();
+        Query consultaServicios = query(where("_id").in(turnos.stream().map(TurnoServicio::getServicioId).distinct().toList())
+                .and("propietarioId").is(sesion.getSubject()));
+        consultaServicios.fields().include("nombre");
+        Map<String, String> nombres = new HashMap<>();
+        mongo.find(consultaServicios, Servicio.class)
+                .forEach(servicio -> nombres.put(servicio.getId(), servicio.getNombre()));
+        return turnos.stream()
+                .filter(turno -> nombres.containsKey(turno.getServicioId()))
+                .map(turno -> {
+                    return new ReservaRecibida(turno.getServicioId(), nombres.get(turno.getServicioId()), turno.getFecha(),
+                            turno.getEstado(), turno.getSolicitudId(), turno.getNombreCliente());
+                })
+                .toList();
     }
 
     public List<FechaReserva> consultar(String servicioId, Jwt sesion) {
@@ -168,4 +209,7 @@ public class ReservaService {
     }
 
     public record FechaReserva(String fecha, Estado estado, String solicitudId, String nombreCliente) {}
+
+    public record ReservaRecibida(String servicioId, String nombreServicio, String fecha, Estado estado,
+                                  String solicitudId, String nombreCliente) {}
 }

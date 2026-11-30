@@ -16,7 +16,7 @@ import privelink.backend.service.ReservaService;
 import privelink.backend.service.ReservaService.FechaReserva;
 
 @RestController
-@RequestMapping("/api/reservas/servicios/{servicioId}")
+@RequestMapping("/api/reservas")
 public class ReservaController {
     private final ReservaService reservas;
 
@@ -24,12 +24,17 @@ public class ReservaController {
         this.reservas = reservas;
     }
 
-    @GetMapping
+    @GetMapping("/recibidas")
+    public List<ReservaService.ReservaRecibida> recibidas(@AuthenticationPrincipal Jwt jwt) {
+        return reservas.recibidas(jwt);
+    }
+
+    @GetMapping("/servicios/{servicioId}")
     public List<FechaReserva> consultar(@PathVariable String servicioId, @AuthenticationPrincipal Jwt jwt) {
         return reservas.consultar(servicioId, jwt);
     }
 
-    @PutMapping("/disponibilidad/{fecha}")
+    @PutMapping("/servicios/{servicioId}/disponibilidad/{fecha}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void publicar(@PathVariable String servicioId,
                          @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
@@ -37,7 +42,7 @@ public class ReservaController {
         reservas.publicar(servicioId, fecha, jwt);
     }
 
-    @DeleteMapping("/disponibilidad/{fecha}")
+    @DeleteMapping("/servicios/{servicioId}/disponibilidad/{fecha}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void retirar(@PathVariable String servicioId,
                         @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
@@ -45,7 +50,7 @@ public class ReservaController {
         reservas.retirar(servicioId, fecha, jwt);
     }
 
-    @PostMapping("/solicitudes/{fecha}")
+    @PostMapping("/servicios/{servicioId}/solicitudes/{fecha}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void solicitar(@PathVariable String servicioId,
                           @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
@@ -53,7 +58,7 @@ public class ReservaController {
         reservas.solicitar(servicioId, fecha, jwt);
     }
 
-    @PutMapping("/solicitudes/{fecha}/{solicitudId}")
+    @PutMapping("/servicios/{servicioId}/solicitudes/{fecha}/{solicitudId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void responder(@PathVariable String servicioId,
                           @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,

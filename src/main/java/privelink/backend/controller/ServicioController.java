@@ -21,17 +21,20 @@ import org.springframework.web.bind.annotation.RestController;
 
 import privelink.backend.model.Servicio;
 import privelink.backend.service.ServicioService;
+import privelink.backend.service.ReservaService;
 
 @RestController
 @RequestMapping("/api/servicios")
 public class ServicioController {
 
     private final ServicioService servicioService;
+    private final ReservaService reservas;
 
     public ServicioController(
-            ServicioService servicioService
+            ServicioService servicioService, ReservaService reservas
     ) {
         this.servicioService = servicioService;
+        this.reservas = reservas;
     }
 
     // =========================
@@ -49,7 +52,7 @@ public class ServicioController {
             ) {
 
         if (propietarioId != null && !propietarioId.isBlank()) {
-            return ResponseEntity.ok(servicioService.obtenerPorPropietario(propietarioId));
+            return ResponseEntity.ok(reservas.agregarDisponibilidad(servicioService.obtenerPorPropietario(propietarioId)));
         }
 
         if (
@@ -58,15 +61,15 @@ public class ServicioController {
         ) {
 
             return ResponseEntity.ok(
-                    servicioService
+                    reservas.agregarDisponibilidad(servicioService
                             .obtenerPorPerfil(
                                     perfilId
-                            )
+                            ))
             );
         }
 
         return ResponseEntity.ok(
-                servicioService.obtenerTodos()
+                reservas.agregarDisponibilidad(servicioService.obtenerTodos())
         );
     }
 

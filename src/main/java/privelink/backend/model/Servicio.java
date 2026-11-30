@@ -1,6 +1,8 @@
 package privelink.backend.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import lombok.Getter;
@@ -25,6 +27,11 @@ public class Servicio {
     private String nombrePublicoColaborador;
     private String fotoPublicaColaborador;
     private String descripcionPublicaColaborador;
+    private Integer edadPublicaColaborador;
+
+    @Transient
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String proximaFechaDisponible;
 
     private String nombre;
     private String categoria;
