@@ -24,6 +24,7 @@ public class Servicio {
     private String perfilId;
     private String nombrePublicoColaborador;
     private String fotoPublicaColaborador;
+    private String descripcionPublicaColaborador;
 
     private String nombre;
     private String categoria;

@@ -110,6 +110,9 @@ public class ServicioService {
         if (datos.getFotoPublicaColaborador() != null) {
             existente.setFotoPublicaColaborador(datos.getFotoPublicaColaborador());
         }
+        if (datos.getDescripcionPublicaColaborador() != null) {
+            existente.setDescripcionPublicaColaborador(datos.getDescripcionPublicaColaborador());
+        }
 
         existente.setNombre(
                 datos.getNombre()
@@ -206,6 +209,14 @@ public class ServicioService {
             );
         }
         String nombrePublico = servicio.getNombrePublicoColaborador();
+        String descripcionPublica = servicio.getDescripcionPublicaColaborador();
+        if (descripcionPublica != null) {
+            descripcionPublica = descripcionPublica.strip();
+            if (descripcionPublica.length() > 500) {
+                throw new IllegalArgumentException("La descripción pública admite hasta 500 caracteres");
+            }
+            servicio.setDescripcionPublicaColaborador(descripcionPublica);
+        }
         validarFoto(servicio.getFotoPublicaColaborador());
         String imagen = servicio.getImagen();
         if (imagen != null && imagen.startsWith("data:")) {
