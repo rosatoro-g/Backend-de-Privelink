@@ -14,11 +14,16 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
-import java.io.FileInputStream;
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.security.KeyStore;
 import java.security.PrivateKey;
 import java.security.cert.Certificate;
 import java.security.interfaces.RSAPublicKey;
+import java.util.Arrays;
+import java.util.Base64;
 
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtValidators;
@@ -32,8 +37,11 @@ import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 @Configuration
 public class JwtConfig {
 
-    @Value("${JWT_KEYSTORE_PATH}")
+    @Value("${JWT_KEYSTORE_PATH:}")
     private String keystorePath;
+
+    @Value("${JWT_KEYSTORE_BASE64:}")
+    private String keystoreBase64;
 
     @Value("${JWT_KEYSTORE_PASSWORD}")
     private String keystorePassword;
@@ -48,10 +56,20 @@ public class JwtConfig {
                 KeyStore.getInstance("PKCS12");
 
         char[] password = keystorePassword.toCharArray();
+        byte[] keystoreBytes = null;
 
         try {
-            try (FileInputStream input =
-                         new FileInputStream(keystorePath)) {
+            if (keystorePath.isBlank() && keystoreBase64.isBlank()) {
+                throw new IllegalStateException(
+                        "Configura JWT_KEYSTORE_PATH o JWT_KEYSTORE_BASE64"
+                );
+            }
+            if (keystorePath.isBlank()) {
+                keystoreBytes = Base64.getDecoder().decode(keystoreBase64.trim());
+            }
+            try (InputStream input = keystoreBytes == null
+                    ? Files.newInputStream(Path.of(keystorePath))
+                    : new ByteArrayInputStream(keystoreBytes)) {
 
                 keyStore.load(input, password);
             }
@@ -77,7 +95,10 @@ public class JwtConfig {
                     .build();
 
         } finally {
-            java.util.Arrays.fill(password, '\0');
+            Arrays.fill(password, '\0');
+            if (keystoreBytes != null) {
+                Arrays.fill(keystoreBytes, (byte) 0);
+            }
         }
     }
 

@@ -1,0 +1,9 @@
+.git
+target
+.env*
+**/*.p12
+**/*.pfx
+**/*.pem
+**/*.key
+**/application-local.properties
+**/application-prod.properties
