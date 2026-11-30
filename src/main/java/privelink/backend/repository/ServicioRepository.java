@@ -7,4 +7,6 @@ import privelink.backend.model.Servicio;
 public interface ServicioRepository extends MongoRepository<Servicio, String> {
 
     List<Servicio> findByPerfilId(String perfilId);
+
+    List<Servicio> findByPropietarioId(String propietarioId);
 }

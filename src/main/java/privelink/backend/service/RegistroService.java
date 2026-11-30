@@ -84,6 +84,10 @@ public class RegistroService {
         );
 
         usuario.setRol(rol);
+        if (rol == RolUsuario.COLABORADOR && request.getApodoPublico() != null &&
+                !request.getApodoPublico().isBlank()) {
+            usuario.setApodoPublico(request.getApodoPublico().strip());
+        }
 
         usuario.setEstado(
                 EstadoUsuario.ACTIVO

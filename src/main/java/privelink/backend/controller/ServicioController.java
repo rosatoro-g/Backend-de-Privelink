@@ -44,8 +44,13 @@ public class ServicioController {
                     @RequestParam(
                         required = false
                     )
-                    String perfilId
+                        String perfilId,
+                    @RequestParam(required = false) String propietarioId
             ) {
+
+        if (propietarioId != null && !propietarioId.isBlank()) {
+            return ResponseEntity.ok(servicioService.obtenerPorPropietario(propietarioId));
+        }
 
         if (
             perfilId != null &&

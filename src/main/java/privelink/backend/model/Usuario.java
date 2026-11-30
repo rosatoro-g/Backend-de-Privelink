@@ -18,6 +18,7 @@ public class Usuario {
     private String id;
 
     private String nombre;
+    private String apodoPublico;
 
     @Indexed(unique = true)
     private String correo;

@@ -10,6 +10,7 @@ public class LoginResponse {
 
     private String id;
     private String nombre;
+    private String apodoPublico;
     private String correo;
     private RolUsuario rol;
     private String token;

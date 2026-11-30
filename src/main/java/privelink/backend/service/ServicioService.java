@@ -28,6 +28,10 @@ public class ServicioService {
         return servicioRepository.findAll();
     }
 
+    public List<Servicio> obtenerPorPropietario(String propietarioId) {
+        return servicioRepository.findByPropietarioId(propietarioId);
+    }
+
     public Servicio obtenerPorId(String id) {
 
         return servicioRepository

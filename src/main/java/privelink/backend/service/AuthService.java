@@ -110,6 +110,7 @@ public class AuthService {
 
         response.setId(usuario.getId());
         response.setNombre(usuario.getNombre());
+        response.setApodoPublico(usuario.getApodoPublico());
         response.setCorreo(usuario.getCorreo());
         response.setRol(usuario.getRol());
         response.setToken(token);

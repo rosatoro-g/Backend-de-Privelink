@@ -16,6 +16,9 @@ public class RegistroRequest {
     @Size(max = 100, message = "El nombre es demasiado largo")
     private String nombre;
 
+    @Size(max = 100)
+    private String apodoPublico;
+
     @NotBlank(message = "El correo es obligatorio")
     @Email(message = "El correo no es valido")
     private String correo;
